@@ -7,8 +7,8 @@ const base = await generateEslintConfig({
 export default [
 	...base,
 	{
-		// Tests import the compiled module from dist/, which is not part of the published package.
+		// Tests import the compiled module from dist/, which is built after lint and is not published.
 		files: ['test/**/*.mjs'],
-		rules: { 'n/no-unpublished-import': 'off' },
+		rules: { 'n/no-unpublished-import': 'off', 'n/no-missing-import': 'off' },
 	},
 ]
