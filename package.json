@@ -1,32 +1,31 @@
 {
-	"name": "avolites-titan",
-	"version": "3.1.2",
+	"name": "avolites-titan-pro",
+	"version": "1.0.0",
 	"main": "dist/main.js",
 	"type": "module",
 	"scripts": {
-		"postinstall": "husky",
+		"postinstall": "husky || true",
 		"format": "prettier -w .",
-		"package": "run build && companion-module-build",
-		"build": "rimraf dist && run build:main",
+		"package": "npm run build && companion-module-build",
+		"build": "rimraf dist && tsc -p tsconfig.build.json",
 		"build:main": "tsc -p tsconfig.build.json",
 		"dev": "tsc -p tsconfig.build.json --watch",
-		"lint:raw": "eslint",
-		"lint": "run lint:raw ."
+		"lint": "eslint .",
+		"test": "npm run build && node --test test/*.test.mjs"
 	},
 	"license": "MIT",
 	"repository": {
 		"type": "git",
-		"url": "git+https://github.com/bitfocus/companion-module-avolites-titan.git"
+		"url": "git+https://github.com/Psychovisual/avolites-titan-pro.git"
 	},
 	"engines": {
-		"node": "^22.14",
-		"yarn": "^4"
+		"node": "^22.14"
 	},
 	"dependencies": {
 		"@companion-module/base": "~1.11.3"
 	},
 	"devDependencies": {
-		"@companion-module/tools": "^2.8.0",
+		"@companion-module/tools": "~2.8.0",
 		"@types/node": "^22.14.1",
 		"eslint": "^9.24.0",
 		"husky": "^9.1.7",
@@ -42,8 +41,7 @@
 			"prettier --write"
 		],
 		"*.{ts,tsx,js,jsx}": [
-			"yarn lint:raw --fix"
+			"eslint --fix"
 		]
-	},
-	"packageManager": "yarn@4.13.0"
+	}
 }
