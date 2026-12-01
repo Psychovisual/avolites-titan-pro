@@ -1,20 +1,25 @@
 import type { ModuleInstance } from './main.js'
 import * as fields from './fields.js'
 import { getCommonActions } from './actions/common.js'
+import { getGroupActions } from './actions/groups.js'
 import { finiteNumber } from './api/commands.js'
 
 export function UpdateActions(self: ModuleInstance): void {
 	self.setActionDefinitions({
 		...getCommonActions(self),
+		...getGroupActions(self),
 		playbackAtPercentage: {
 			name: 'Playback @ Percentage',
 			options: [fields.USERNUMBER, fields.PERCENTAGE, fields.ALWAYSREFIRE],
 			callback: async (action): Promise<void> => {
 				const percentage = Number(action.options.percentage ?? 100) / 100
 
-				await self.sendCommand(
-					`script/2/Playbacks/FirePlaybackAtLevel?handle_userNumber=${action.options.un}&level_level=${percentage}&alwaysRefire=${action.options.refire ?? true}`,
+				if (
+					await self.sendCommand(
+						`script/2/Playbacks/FirePlaybackAtLevel?handle_userNumber=${action.options.un}&level_level=${percentage}&alwaysRefire=${action.options.refire ?? true}`,
+					)
 				)
+					self.markPlaybacks({ [String(action.options.un)]: percentage > 0 })
 			},
 		},
 		playbackFlash: {
@@ -23,9 +28,12 @@ export function UpdateActions(self: ModuleInstance): void {
 			callback: async (action) => {
 				const percentage = action.options.onoff == 'on' ? '1' : '0'
 
-				await self.sendCommand(
-					`script/2/Playbacks/FirePlaybackAtLevel?handle_userNumber=${action.options.un}&level_level=${percentage}&alwaysRefire=${action.options.refire ?? true}`,
+				if (
+					await self.sendCommand(
+						`script/2/Playbacks/FirePlaybackAtLevel?handle_userNumber=${action.options.un}&level_level=${percentage}&alwaysRefire=${action.options.refire ?? true}`,
+					)
 				)
+					self.markPlaybacks({ [String(action.options.un)]: percentage === '1' })
 			},
 		},
 		playbackSwop: {
@@ -80,18 +88,28 @@ export function UpdateActions(self: ModuleInstance): void {
 			name: 'Release playback',
 			options: [fields.USERNUMBER, fields.FADETIME, fields.USERMASTERFADETIME],
 			callback: async (action): Promise<void> => {
-				await self.sendCommand(
-					`script/2/Playbacks/ReleasePlayback?handle_userNumber=${action.options.un}&fadeTime=${action.options.ft}&useMasterReleaseTime=${action.options.masterft}`,
+				if (
+					await self.sendCommand(
+						`script/2/Playbacks/ReleasePlayback?handle_userNumber=${action.options.un}&fadeTime=${action.options.ft}&useMasterReleaseTime=${action.options.masterft}`,
+					)
 				)
+					self.markPlaybacks({ [String(action.options.un)]: false })
 			},
 		},
 		releaseAllPlaybacks: {
 			name: 'Release all playbacks',
 			options: [fields.FADETIME, fields.USERMASTERFADETIME],
 			callback: async (action): Promise<void> => {
-				await self.sendCommand(
-					`script/2/Playbacks/ReleaseAllPlaybacks?fadeTime=${action.options.ft}&useMasterReleaseTime=${action.options.masterft}`,
+				if (
+					await self.sendCommand(
+						`script/2/Playbacks/ReleaseAllPlaybacks?fadeTime=${action.options.ft}&useMasterReleaseTime=${action.options.masterft}`,
+					)
 				)
+					self.markPlaybacks(
+						Object.fromEntries(
+							[...self.playbacks.keys(), ...self.groups.flatMap((group) => group.members)].map((un) => [un, false]),
+						),
+					)
 			},
 		},
 		recallMacro: {

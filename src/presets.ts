@@ -92,5 +92,100 @@ export function UpdatePresets(self: ModuleInstance): void {
 		}
 	}
 
+	for (const group of self.groups) {
+		const category = `Group: ${group.name}`
+		for (const member of group.members) {
+			const legend = self.playbackLegend(member)
+			const text = legend ? `${legend}` : `${group.name}\n${member}`
+			presets[`group-${group.id}-${member}`] = {
+				type: 'button',
+				category,
+				name: `${group.name}: fire ${member} exclusively`,
+				style: { text, size: 'auto', color: combineRgb(255, 255, 255), bgcolor: combineRgb(0, 0, 0) },
+				steps: [
+					{
+						down: [
+							{
+								actionId: 'groupFireExclusive',
+								options: {
+									group: group.id,
+									members: '',
+									un: member,
+									percentage: 100,
+									ifActive: 'keep',
+									scope: 'group',
+									ft: 0,
+									masterft: true,
+									delay: 0,
+								},
+							},
+						],
+						up: [],
+					},
+				],
+				feedbacks: [
+					{
+						feedbackId: 'groupMemberActive',
+						options: { group: group.id, un: member },
+						style: { color: combineRgb(0, 0, 0), bgcolor: combineRgb(0, 204, 0) },
+					},
+				],
+			}
+		}
+		const steps: [string, string, string][] = [
+			['previous', 'PREV', 'previous'],
+			['next', 'NEXT', 'next'],
+		]
+		for (const [id, label, direction] of steps) {
+			presets[`group-${group.id}-${id}`] = {
+				type: 'button',
+				category,
+				name: `${group.name}: ${direction}`,
+				style: {
+					text: `${group.name}\n${label}`,
+					size: 'auto',
+					color: combineRgb(255, 255, 255),
+					bgcolor: combineRgb(40, 40, 40),
+				},
+				steps: [
+					{
+						down: [
+							{
+								actionId: 'groupStep',
+								options: { group: group.id, members: '', direction, percentage: 100, ft: 0, masterft: true },
+							},
+						],
+						up: [],
+					},
+				],
+				feedbacks: [],
+			}
+		}
+		presets[`group-${group.id}-release`] = {
+			type: 'button',
+			category,
+			name: `${group.name}: release all`,
+			style: {
+				text: `${group.name}\\nOFF`,
+				size: 'auto',
+				color: combineRgb(255, 255, 255),
+				bgcolor: combineRgb(100, 0, 0),
+			},
+			steps: [
+				{
+					down: [{ actionId: 'groupRelease', options: { group: group.id, members: '', ft: 0, masterft: true } }],
+					up: [],
+				},
+			],
+			feedbacks: [
+				{
+					feedbackId: 'groupAnyActive',
+					options: { group: group.id },
+					style: { color: combineRgb(255, 255, 255), bgcolor: combineRgb(204, 0, 0) },
+				},
+			],
+		}
+	}
+
 	self.setPresetDefinitions(presets)
 }

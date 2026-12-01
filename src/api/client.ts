@@ -9,6 +9,12 @@ export class TitanClient {
 		private readonly fetcher: typeof fetch = fetch,
 	) {}
 
+	private async wait(ms: number): Promise<void> {
+		this.controller.signal.throwIfAborted()
+		await new Promise<void>((resolve) => setTimeout(resolve, ms))
+		this.controller.signal.throwIfAborted()
+	}
+
 	abort(): void {
 		this.controller.abort()
 	}
@@ -46,10 +52,15 @@ export class TitanClient {
 	}
 
 	// Keep multi-step actions together; never retry a command which may have fired.
-	async commands(paths: string[]): Promise<void> {
+	// A number in the list is a pause in milliseconds between two commands.
+	async commands(steps: (string | number)[]): Promise<void> {
 		const next = this.queue.then(async () => {
-			for (const path of paths) {
-				await this.request(path, async (response) => response.text())
+			for (const step of steps) {
+				if (typeof step === 'number') {
+					if (step > 0) await this.wait(step)
+					continue
+				}
+				await this.request(step, async (response) => response.text())
 			}
 		})
 		this.queue = next.catch(() => undefined)

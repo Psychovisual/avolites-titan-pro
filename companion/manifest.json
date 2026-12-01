@@ -1,20 +1,15 @@
 {
-	"id": "avolites-titan",
-	"name": "avolites-titan",
-	"shortname": "titan",
-	"description": "Module for controlling Avolites Titan",
-	"version": "3.1.2",
+	"id": "avolites-titan-pro",
+	"name": "Avolites Titan Pro",
+	"shortname": "titanpro",
+	"description": "Avolites Titan control with playback groups (exclusive fire, group feedback and presets)",
+	"version": "1.0.0",
 	"license": "MIT",
-	"repository": "git+https://github.com/bitfocus/companion-module-avolites-titan.git",
-	"bugs": "https://github.com/bitfocus/companion-module-avolites-titan/issues",
+	"repository": "git+https://github.com/Psychovisual/avolites-titan-pro.git",
+	"bugs": "https://github.com/Psychovisual/avolites-titan-pro/issues",
 	"maintainers": [
 		{
-			"name": "Matteo Piccina",
-			"email": "matteo.piccina@cvm.it"
-		},
-		{
-			"name": "Vincent Bouquet",
-			"email": "contact@vincent-bouquet.fr"
+			"name": "Psychovisual"
 		}
 	],
 	"runtime": {
@@ -26,5 +21,5 @@
 	"legacyIds": [],
 	"manufacturer": "Avolites",
 	"products": ["Titan"],
-	"keywords": ["Lighting"]
+	"keywords": ["Lighting", "Playback groups"]
 }
